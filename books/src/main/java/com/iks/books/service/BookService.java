@@ -14,8 +14,9 @@ public class BookService {
     @Autowired
     private BookRepository bookRepository;
 
-    public void addBook(Book book) {
+    public Long addBook(Book book) {
         bookRepository.save(book);
+        return book.getId();
     }
 
     public Optional<Book> getBook(long id) {
