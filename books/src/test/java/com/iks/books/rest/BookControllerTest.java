@@ -60,7 +60,7 @@ class BookControllerTest {
 
         when(service.getAllBooks()).thenReturn(List.of(dune, hobbit));
 
-        mockMvc.perform(get("/book"))
+        mockMvc.perform(get("/books"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(1))

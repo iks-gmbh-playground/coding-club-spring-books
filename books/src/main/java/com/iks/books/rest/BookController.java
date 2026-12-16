@@ -16,14 +16,14 @@ public class BookController {
     @Autowired
     private BookService service;
 
+    @GetMapping("/books")
+    public List<Book> listBooks() {
+        return service.getAllBooks();
+    }
+
     @PostMapping("/book")
     public void createBook(@RequestBody Book book) {
         service.addBook(book);
-    }
-
-    @GetMapping("/book")
-    public List<Book> listBooks() {
-        return service.getAllBooks();
     }
 
     @GetMapping("/book/{id}")
