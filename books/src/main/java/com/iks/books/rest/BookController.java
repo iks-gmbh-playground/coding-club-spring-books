@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.hibernate.exception.JDBCConnectionException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.TransactionException;
@@ -66,15 +67,19 @@ public class BookController {
             security = @SecurityRequirement(name = "basicAuth"))
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Book created"),
-            @ApiResponse(responseCode = "409", description = "Book already exists")
+            @ApiResponse(responseCode = "409", description = "Book already exists"),
+            @ApiResponse(responseCode = "400", description = "Book data not valid")
     })
     @PostMapping("/book")
     public ResponseEntity<Long> createBook(@RequestBody Book book) {
         try {
             return ResponseEntity.ok().body(service.addBook(book));
-        } catch (DataIntegrityViolationException e) {
-            log.error("Error while creating book, book already exists. {}", e.getMessage());
+        } catch (DuplicateKeyException e) {
+            log.error("Book already exists: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        } catch (DataIntegrityViolationException e) {
+            log.error("Error while creating book: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
     }
 
